@@ -1,0 +1,21 @@
+{
+  "name": "blast-inspector-actions",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "lint": "bun lint",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "test:bun": "bun test",
+    "typecheck": "bun check"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "bun@1.5.0"
+}

@@ -1,0 +1,9 @@
+name: Blast Inspector Terraform plan
+description: Rate the risk of an OpenTofu or Terraform plan
+inputs:
+  plan:
+    description: Path of the plan as JSON, relative to the repository root (the output of `tofu show -json` or `terraform show -json`)
+    required: true
+runs:
+  using: node24
+  main: ../src/terraform-plan/main.ts
