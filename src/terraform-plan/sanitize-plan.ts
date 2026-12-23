@@ -5,6 +5,7 @@ type SanitizedChange = {
     actions: string[];
     before: Record<string, unknown> | null;
     after: Record<string, unknown> | null;
+    after_unknown?: unknown;
   };
 };
 
@@ -12,6 +13,7 @@ export type SanitizedPlan = {
   format_version: string;
   terraform_version: string;
   errored?: boolean;
+  planned_values: Record<string, never>;
   resource_changes: SanitizedChange[];
 };
 
@@ -154,6 +156,9 @@ function sanitizeChange(_change: unknown, secrets: string[]): SanitizedChange {
       actions: _change.change.actions.map(String),
       before: before,
       after: after,
+      ...("after_unknown" in _change.change && {
+        after_unknown: replaceSecrets(_change.change.after_unknown, secrets),
+      }),
     },
   };
 }
@@ -168,6 +173,8 @@ export function sanitizePlan(_plan: unknown): SanitizedPlan {
     typeof _plan.terraform_version !== "string" ||
     !("errored" in _plan) ||
     typeof _plan.errored !== "boolean" ||
+    !("planned_values" in _plan) ||
+    !isRecord(_plan.planned_values) ||
     !("resource_changes" in _plan) ||
     !Array.isArray(_plan.resource_changes)
   ) {
@@ -180,6 +187,7 @@ export function sanitizePlan(_plan: unknown): SanitizedPlan {
     format_version: _plan.format_version,
     terraform_version: _plan.terraform_version,
     errored: _plan.errored,
+    planned_values: {},
     resource_changes: _plan.resource_changes.map((c) => sanitizeChange(c, secrets)),
   };
 }

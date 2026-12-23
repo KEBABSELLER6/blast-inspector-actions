@@ -12,6 +12,7 @@ function planWithChange(change: object) {
     format_version: "1.2",
     terraform_version: "1.13.12",
     errored: false,
+    planned_values: { root_module: {} },
     resource_changes: [
       {
         address: "example.main",
@@ -45,6 +46,7 @@ describe("a real OpenTofu plan", () => {
     assert.deepEqual(Object.keys(plan).toSorted(), [
       "errored",
       "format_version",
+      "planned_values",
       "resource_changes",
       "terraform_version",
     ]);
@@ -53,6 +55,7 @@ describe("a real OpenTofu plan", () => {
       assert.deepEqual(Object.keys(resourceChange.change).toSorted(), [
         "actions",
         "after",
+        "after_unknown",
         "before",
       ]);
     }
@@ -69,6 +72,27 @@ describe("a real OpenTofu plan", () => {
       password: masked,
       servers: [{ name: "web", token: masked }],
     });
+  });
+});
+
+describe("planned values", () => {
+  it("sends them empty, because they repeat every value unmasked", () => {
+    assert.deepEqual(sanitizePlan(planWithSecrets).planned_values, {});
+  });
+
+  it("refuses a file without them", () => {
+    const { planned_values, ...withoutPlannedValues } = planWithChange({});
+
+    assert.throws(() => sanitizePlan(withoutPlannedValues), /not a plan/i);
+  });
+});
+
+describe("values only known when the plan is applied", () => {
+  it("keeps which ones they are", () => {
+    const after_unknown = { id: true, ingress: [{ cidr_blocks: true }] };
+    const { resource_changes } = sanitizePlan(planWithChange({ after: {}, after_unknown }));
+
+    assert.deepEqual(resource_changes[0]!.change.after_unknown, after_unknown);
   });
 });
 
